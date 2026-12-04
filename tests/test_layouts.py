@@ -1,5 +1,6 @@
-from mghd_resolution_mod import layouts
 from conftest import make_layout
+
+from mghd_resolution_mod import layouts
 
 
 def originals():
@@ -11,7 +12,7 @@ def test_anchored_words_follow_the_new_size():
     words = layouts.to_words(generator.generate((3440, 1440)))
     assert words[1:3] == (3440, 1440)
     assert words[5] == 3440 - 130  # right
-    assert words[6] == 1440 - 40   # bottom
+    assert words[6] == 1440 - 40  # bottom
     assert abs(words[7] - (3440 // 2 - 113)) <= 1  # centered
     assert words[3:5] == (12, 30) and words[8:11] == (5, 1000, 77)  # fixed
 

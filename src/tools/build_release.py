@@ -12,9 +12,9 @@ PyInstaller's bootloader ourselves.
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
-import struct
 import tempfile
 from importlib.metadata import version
 from pathlib import Path
@@ -95,8 +95,17 @@ def add_package_note(exe: Path, v: str, tmp: Path) -> None:
     """Add the note with objcopy, the same way PyInstaller adds its own data to the Linux program."""
     note = tmp / "package_note.bin"
     note.write_bytes(package_note(v))
-    subprocess.run(["objcopy", "--add-section", f".note.package={note}",
-                    "--set-section-flags", ".note.package=noload,readonly", str(exe)], check=True)
+    subprocess.run(
+        [
+            "objcopy",
+            "--add-section",
+            f".note.package={note}",
+            "--set-section-flags",
+            ".note.package=noload,readonly",
+            str(exe),
+        ],
+        check=True,
+    )
     notes = subprocess.run(["readelf", "-n", str(exe)], check=True, capture_output=True, text=True).stdout
     expected = json.dumps(package_metadata(v), separators=(",", ":"))
     if expected not in notes:
@@ -108,16 +117,21 @@ def _license_files(distribution: str) -> list[Path]:
     from importlib.metadata import distribution as dist
 
     d = dist(distribution)
-    files = [Path(str(d.locate_file(f))) for f in d.files or []
-             if any(word in f.name.upper() for word in ("LICENSE", "COPYING"))]
+    files = [
+        Path(str(d.locate_file(f)))
+        for f in d.files or []
+        if any(word in f.name.upper() for word in ("LICENSE", "COPYING"))
+    ]
     if not files:
         sys.exit(f"no license file found for {distribution}")
     return files
 
 
 def _python_license() -> Path:
-    for path in [Path(sys.base_prefix) / "LICENSE.txt",
-                 Path(sys.base_prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "LICENSE.txt"]:
+    for path in [
+        Path(sys.base_prefix) / "LICENSE.txt",
+        Path(sys.base_prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "LICENSE.txt",
+    ]:
         if path.is_file():
             return path
     sys.exit(f"Python's license wasn't found under {sys.base_prefix}")
@@ -125,22 +139,28 @@ def _python_license() -> Path:
 
 def notices() -> str:
     """THIRD-PARTY-NOTICES.txt: the licenses of everything the release program bundles, as their licenses ask."""
+
     def section(title: str, *paths: Path) -> str:
         texts = "\n\n".join(p.read_text(encoding="utf-8", errors="replace").strip() for p in paths)
         return f"{'=' * 79}\n{title}\n{'=' * 79}\n\n{texts}\n\n"
 
     parts = [
-        f"{DIST_NAME} ({PRODUCT}), {URL}\n"
-        "Copyright (c) 2026 Bruno Gelb, under the MIT License (below). This program bundles the software listed\n"
-        "after it, each under its own license.\n\n",
+        (
+            f"{DIST_NAME} ({PRODUCT}), {URL}\n"
+            "Copyright (c) 2026 Bruno Gelb, under the MIT License (below). This program bundles the software listed\n"
+            "after it, each under its own license.\n\n"
+        ),
         section(f"{PRODUCT}: MIT License", ROOT / "LICENSE"),
     ]
     parts += [
         section("Click, https://palletsprojects.com/p/click/", *_license_files("click")),
         section("pefile, https://github.com/erocarrera/pefile", *_license_files("pefile")),
         section(f"Python {sys.version.split()[0]}, https://www.python.org/", _python_license()),
-        section("PyInstaller's bootloader, https://pyinstaller.org/ (GPL-2.0-or-later with the Bootloader\n"
-                "Exception, which allows this use)", *_license_files("pyinstaller")),
+        section(
+            "PyInstaller's bootloader, https://pyinstaller.org/ (GPL-2.0-or-later with the Bootloader\n"
+            "Exception, which allows this use)",
+            *_license_files("pyinstaller"),
+        ),
     ]
     return "".join(parts)
 
@@ -161,18 +181,33 @@ def main() -> None:
             version_file = Path(tmp) / "version_info.txt"
             version_file.write_text(version_info(v, out.name), encoding="utf-8")
             extra = ["--version-file", str(version_file)]
-        subprocess.run([
-            sys.executable, "-m", "PyInstaller",
-            "--onefile", "--console", "--clean", "--noconfirm",
-            "--name", name,
-            "--add-data", f"{notices_file}{os.pathsep}mghd_resolution_mod",
-            "--copy-metadata", DIST_NAME,
-            *extra,
-            "--distpath", str(ROOT / "dist"),
-            "--workpath", str(ROOT / "build" / "pyinstaller"),
-            "--specpath", str(ROOT / "build" / "pyinstaller"),
-            str(PACKAGE / "__main__.py"),
-        ], check=True, cwd=ROOT)
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "PyInstaller",
+                "--onefile",
+                "--console",
+                "--clean",
+                "--noconfirm",
+                "--name",
+                name,
+                "--add-data",
+                f"{notices_file}{os.pathsep}mghd_resolution_mod",
+                "--copy-metadata",
+                DIST_NAME,
+                *extra,
+                "--distpath",
+                str(ROOT / "dist"),
+                "--workpath",
+                str(ROOT / "build" / "pyinstaller"),
+                "--specpath",
+                str(ROOT / "build" / "pyinstaller"),
+                str(PACKAGE / "__main__.py"),
+            ],
+            check=True,
+            cwd=ROOT,
+        )
         if platform == "windows":
             check_version_info(out, version_strings(v, out.name))
         else:

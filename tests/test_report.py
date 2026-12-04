@@ -19,7 +19,7 @@ def fields(url: str) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
 
 
-def run_main(monkeypatch, capsys, *args) -> tuple[int, str]:
+def run_main(monkeypatch, capsys, *args) -> tuple[str | int | None, str]:
     monkeypatch.setattr(sys, "argv", ["mghd-resolution-mod", *map(str, args)])
     with pytest.raises(SystemExit) as exit_:
         cli.main()
@@ -64,6 +64,7 @@ def test_an_exe_that_isnt_a_pe_file(game_dir):
 def test_without_a_game_folder_it_still_reports(monkeypatch):
     def broken():
         raise OSError("no display")
+
     monkeypatch.setattr(screen, "detect_screens", broken)
     body = fields(report.issue_url("couldn't find the game"))["body"]
     assert "couldn't find the game" in body and "Game folder" not in body
@@ -72,7 +73,8 @@ def test_without_a_game_folder_it_still_reports(monkeypatch):
 
 def test_a_long_traceback_keeps_its_end_and_fits():
     trace = "Traceback (most recent call last):\n" + "".join(
-        f'  File "/somewhere/module{i}.py", line {i}, in function{i}\n    do_something({i})\n' for i in range(500))
+        f'  File "/somewhere/module{i}.py", line {i}, in function{i}\n    do_something({i})\n' for i in range(500)
+    )
     trace += "RuntimeError: the actual problem\n"
     url = report.issue_url("RuntimeError: the actual problem", trace)
     assert len(url) <= report.MAX_URL
@@ -90,6 +92,7 @@ def test_every_failure_gets_the_link(tmp_path, monkeypatch, capsys):
 def test_a_crash_shows_the_traceback_and_the_link_and_waits(game_dir, monkeypatch, capsys):
     def crash(_):
         raise RuntimeError("something the mod didn't expect")
+
     monkeypatch.setattr(cli.install, "status", crash)
     monkeypatch.setattr(cli.game, "find", lambda: [game_dir])
     monkeypatch.setattr(sys, "platform", "win32")  # a double-click start on Windows

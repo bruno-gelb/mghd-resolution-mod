@@ -29,8 +29,21 @@ GAME_HEIGHT = 1080  # the interface's own size: the game's layouts go up to 1920
 NATIVE_UP_TO = 1200  # screens this tall or smaller run at their own size: the game has layouts for them
 SAME_SHAPE = 0.03  # aspect ratios this close count as the same shape (2560x1080 is 2.370, 3440x1440 is 2.389)
 # Tested on a 3440x1440 screen, 2026-11-14: the SDL backend, FSR at sharpness 2 (the sharpest is 0), 60 fps.
-GAMESCOPE = ["gamescope", "--backend", "sdl", "-r", "60", "-S", "fit", "-F", "fsr", "--sharpness", "2", "-f",
-             "--force-grab-cursor"]
+GAMESCOPE = [
+    "gamescope",
+    "--backend",
+    "sdl",
+    "-r",
+    "60",
+    "-S",
+    "fit",
+    "-F",
+    "fsr",
+    "--sharpness",
+    "2",
+    "-f",
+    "--force-grab-cursor",
+]
 PREFS = "drive_c/users/*/Documents/My Games/MajestyHD/MajXPrefs"
 
 
@@ -65,8 +78,19 @@ def screen_size(current: display.Display | None) -> layouts.Size | None:
 
 
 def gamescope_command(output: layouts.Size, render: layouts.Size, command: list[str]) -> list[str]:
-    return [*GAMESCOPE, "-W", str(output[0]), "-H", str(output[1]), "-w", str(render[0]), "-h", str(render[1]), "--",
-            *command]
+    return [
+        *GAMESCOPE,
+        "-W",
+        str(output[0]),
+        "-H",
+        str(output[1]),
+        "-w",
+        str(render[0]),
+        "-h",
+        str(render[1]),
+        "--",
+        *command,
+    ]
 
 
 def find_prefs(env: dict[str, str]) -> Path | None:
@@ -186,7 +210,7 @@ def run(command: list[str], log_dir: Path | None = None) -> int:
     finally:
         for s, h in handlers.items():
             signal.signal(s, h)
-        if restore is not None:
+        if restore is not None and current is not None:  # restore is only set when current is
             try:
                 display.set_scale(current, restore, display.PERSISTENT)
                 log(f"display scale back to {restore:g}")

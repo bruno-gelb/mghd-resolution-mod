@@ -9,6 +9,7 @@ For each word offset whose value differs between the files, try to explain it as
   (each allowed to be off by up to SLOP pixels in a single file: the hand-tuned nudges)
 Whatever doesn't fit is printed as "???" with its raw values.
 """
+
 import re
 import struct
 import sys
@@ -23,7 +24,7 @@ def load(data_dir: Path, size: int | None):
     for p in sorted(data_dir.glob("UIData_*.dat")):
         m = re.fullmatch(r"UIData_(\d+)_(\d+)\.dat", p.name)
         b = p.read_bytes()
-        if size is None or len(b) == size:
+        if m and (size is None or len(b) == size):  # skips UIData_*.dat that aren't layouts
             files[(int(m[1]), int(m[2]))] = b
     return files
 

@@ -3,12 +3,12 @@ import shutil
 import sys
 
 import pytest
-
-from mghd_resolution_mod import heroic, install, launch_setup, steam
 from test_steam import CONFIG
 
+from mghd_resolution_mod import heroic, install, launch_setup, steam
+
 SIZES = [(2560, 1080)]
-quiet = dict(log=lambda _: None)
+quiet = {"log": lambda _: None}
 linux_only = pytest.mark.skipif(sys.platform == "win32", reason="the launch is set up on Linux only")
 
 
@@ -30,13 +30,15 @@ def steam_game(game_dir, tmp_path):
 def heroic_game(game_dir, tmp_path, monkeypatch):
     config = tmp_path / "heroic"
     (config / "gog_store").mkdir(parents=True)
-    (config / "gog_store" / "installed.json").write_text(json.dumps(
-        {"installed": [{"appName": heroic.GOG_ID, "install_path": str(game_dir)}]}))
+    (config / "gog_store" / "installed.json").write_text(
+        json.dumps({"installed": [{"appName": heroic.GOG_ID, "install_path": str(game_dir)}]})
+    )
     (config / "GamesConfig").mkdir()
     settings = config / "GamesConfig" / f"{heroic.GOG_ID}.json"
     mine = [{"exe": "mine", "args": ""}]
-    settings.write_text(json.dumps({heroic.GOG_ID: {"winePrefix": "/x", "wrapperOptions": mine},
-                                    "version": "v0"}, indent=2))
+    settings.write_text(
+        json.dumps({heroic.GOG_ID: {"winePrefix": "/x", "wrapperOptions": mine}, "version": "v0"}, indent=2)
+    )
     monkeypatch.setattr(heroic, "CONFIG_DIRS", [config])
     return game_dir, settings
 
@@ -51,12 +53,13 @@ def test_steam_gets_the_launch_and_uninstall_puts_the_old_one_back(steam_game):
     before = config.read_text()
     install.install(game_dir, SIZES, **quiet)
     record = install.set_up_launch(game_dir, **quiet)
-    assert record["store"] == "Steam"
+    assert record is not None and record["store"] == "Steam"
     assert steam.read(config, "73230") == launcher_value() and launcher_value().endswith(" run %command%")
     assert steam.read(config, "825730") == "other %command%"
     install.install(game_dir, SIZES, **quiet)  # again: the player's own options are still remembered
     install.set_up_launch(game_dir, **quiet)
-    assert install.status(game_dir).launch["entries"][0]["previous"] == "OLD=1 %command%"
+    launch_record = install.status(game_dir).launch
+    assert launch_record is not None and launch_record["entries"][0]["previous"] == "OLD=1 %command%"
     install.uninstall(game_dir, **quiet)
     assert config.read_text() == before
 

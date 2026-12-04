@@ -17,6 +17,7 @@ import difflib
 import re
 import struct
 from collections import defaultdict
+from collections.abc import Sequence
 from functools import lru_cache
 
 from mghd_resolution_mod import textdata
@@ -26,8 +27,19 @@ RULES = ("right", "bottom", "hcenter", "vcenter")
 # The layouts the game ships. Only these are learned from: generated ones in the same folder would teach the
 # generator its own guesses.
 ORIGINAL_SIZES = {
-    (800, 600), (1024, 768), (1280, 768), (1280, 800), (1280, 960), (1280, 1024), (1360, 768),
-    (1440, 900), (1600, 900), (1600, 1200), (1680, 1050), (1920, 1080), (1920, 1200),
+    (800, 600),
+    (1024, 768),
+    (1280, 768),
+    (1280, 800),
+    (1280, 960),
+    (1280, 1024),
+    (1360, 768),
+    (1440, 900),
+    (1600, 900),
+    (1600, 1200),
+    (1680, 1050),
+    (1920, 1080),
+    (1920, 1200),
 }
 
 
@@ -48,7 +60,7 @@ def to_words(data: bytes) -> Words:
     return struct.unpack(f"<{len(data) // 4}i", data[: len(data) // 4 * 4])
 
 
-def to_bytes(words: Words) -> bytes:
+def to_bytes(words: Sequence[int]) -> bytes:
     return struct.pack(f"<{len(words)}i", *words)
 
 
@@ -61,7 +73,7 @@ def pick_base(files, W: int, H: int) -> tuple[int, int]:
     return min(fitting, key=lambda s: (abs(H - s[1]), abs(W - s[0])))
 
 
-def tolerance(delta: int) -> int:
+def tolerance(delta: float) -> int:
     return max(2, round(abs(delta) * 0.035))
 
 
@@ -117,14 +129,14 @@ def learn_rules(files: dict[Size, Words], base: Size) -> dict[int, str]:
                 if same_family:
                     family[i1 + k].append(vote)
     rules = {}
-    for i in everyone:
+    for i, moves in everyone.items():
         f = [v for v in family.get(i, []) if v != "?"]
         if f:
             best = max(set(f), key=f.count)
             if best is not None and f.count(best) > len(f) - f.count(best):
                 rules[i] = best
             continue  # the family decided, or it's placed by hand within the family
-        votes = everyone[i] - {"?"}
+        votes = moves - {"?"}
         if len(votes) == 1 and None not in votes:
             rules[i] = next(iter(votes))
     for i in list(rules):
@@ -153,8 +165,23 @@ HUD_CHUNK = (b"SMNU", b"APMK")
 # x=1000, y=1000 the same way). These are the offsets of the y words of slot 2's 15 rectangles (frame, picture,
 # borders, icon row) in the 6,864-byte chunk of the 768 family (Steam's 40,016-byte files).
 SLOT2_HUD_SIZE = 6864
-SLOT2_Y = [0x1528, 0x156C, 0x15C0, 0x1640, 0x1694, 0x1700, 0x175C, 0x17B0, 0x1804,
-           0x1860, 0x18CC, 0x1938, 0x19A4, 0x1A10, 0x1A74]
+SLOT2_Y = [
+    0x1528,
+    0x156C,
+    0x15C0,
+    0x1640,
+    0x1694,
+    0x1700,
+    0x175C,
+    0x17B0,
+    0x1804,
+    0x1860,
+    0x18CC,
+    0x1938,
+    0x19A4,
+    0x1A10,
+    0x1A74,
+]
 SLOT2_BOTTOM = 768
 OFFSCREEN = 1000
 
@@ -180,8 +207,9 @@ class Generator:
     def _learn(self, base: Size) -> dict[int, str]:
         rules = learn_rules(self.files, base)
         hud = self.huds[base]
-        for off in KEEP.get(hud[1], []) if hud else []:
-            rules.pop((hud[0] + off) // 4, None)
+        if hud:
+            for off in KEEP.get(hud[1], []):
+                rules.pop((hud[0] + off) // 4, None)
         return rules
 
     def base_for(self, size: Size) -> Size:
@@ -193,8 +221,9 @@ class Generator:
         return to_bytes(new) + self.tails[base]
 
 
-def generate(files: dict[Size, Words], W: int, H: int, base: Size, rules: dict[int, str],
-             hud: tuple[int, int] | None = None) -> list[int]:
+def generate(
+    files: dict[Size, Words], W: int, H: int, base: Size, rules: dict[int, str], hud: tuple[int, int] | None = None
+) -> list[int]:
     new = list(files[base])
     for i, rule in rules.items():
         new[i] = apply_rule(rule, new[i], base, W, H)
@@ -209,11 +238,21 @@ def generate(files: dict[Size, Words], W: int, H: int, base: Size, rules: dict[i
 # layout in green, so the player picks one there. 1720x720 and other sizes that aren't display modes need a scaler
 # (gamescope on Linux) and can be added with --size.
 COMMON_SIZES: list[Size] = [
-    (1280, 720), (1366, 768), (1536, 864),                   # 16:9 laptops
-    (2560, 1440), (3200, 1800), (3840, 2160),                # 16:9
-    (2560, 1600), (2880, 1800), (3840, 2400),                # 16:10
-    (2560, 1080), (3440, 1440), (3840, 1600), (5120, 2160),  # 21:9 ultrawide
-    (3840, 1080), (5120, 1440),                              # 32:9 super ultrawide
+    (1280, 720),
+    (1366, 768),
+    (1536, 864),  # 16:9 laptops
+    (2560, 1440),
+    (3200, 1800),
+    (3840, 2160),  # 16:9
+    (2560, 1600),
+    (2880, 1800),
+    (3840, 2400),  # 16:10
+    (2560, 1080),
+    (3440, 1440),
+    (3840, 1600),
+    (5120, 2160),  # 21:9 ultrawide
+    (3840, 1080),
+    (5120, 1440),  # 32:9 super ultrawide
 ]
 MIN_SIZE: Size = (800, 600)  # the game ignores smaller layouts
 

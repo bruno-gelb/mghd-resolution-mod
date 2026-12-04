@@ -42,10 +42,13 @@ class Manifest:
             manifest = cls(**{key: value for key, value in data.items() if key in known})
         except TypeError as error:  # "version" missing
             raise DamagedManifest(f"{path} is incomplete ({error})") from error
-        ok = (isinstance(manifest.version, str)
-              and all(isinstance(v, list) and all(isinstance(n, str) for n in v)
-                      for v in (manifest.changed, manifest.added))
-              and (manifest.launch is None or isinstance(manifest.launch, dict)))
+        ok = (
+            isinstance(manifest.version, str)
+            and all(
+                isinstance(v, list) and all(isinstance(n, str) for n in v) for v in (manifest.changed, manifest.added)
+            )
+            and (manifest.launch is None or isinstance(manifest.launch, dict))
+        )
         if not ok:
             raise DamagedManifest(f"{path} has values of the wrong type")
         return manifest

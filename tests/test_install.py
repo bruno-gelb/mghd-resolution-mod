@@ -1,9 +1,9 @@
 import json
 
 import pytest
+from conftest import make_textdata, snapshot
 
 from mghd_resolution_mod import game, install, layouts, textdata
-from conftest import make_textdata, snapshot
 
 SIZES = [(2560, 1080), (3440, 1440)]
 
@@ -105,6 +105,7 @@ def test_an_unknown_exe_gets_no_wait_and_no_hint(game_dir):
 
 def test_the_loading_wait(game_dir):
     from test_loading_wait import program
+
     from mghd_resolution_mod import loading_wait
 
     exe, _ = program()
@@ -124,6 +125,7 @@ def test_installing_over_a_patch_with_a_rounded_up_size_keeps_the_original(game_
     """The first test patch rounded the code section's size up, which hid the routine from 0.3.0: installing again
     backed the patched exe up as the original."""
     from test_loading_wait import program, rounded_up
+
     from mghd_resolution_mod import loading_wait
 
     exe, _ = program()

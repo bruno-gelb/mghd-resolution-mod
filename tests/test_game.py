@@ -10,10 +10,15 @@ def heroic_config(config, entries):
 
 def test_heroic_installs_are_found(game_dir, tmp_path, monkeypatch):
     config = tmp_path / "heroic"
-    heroic_config(config, [{"appName": "1207659252", "install_path": "/elsewhere/Tzar"},
-                           {"appName": heroic.GOG_ID, "install_path": str(game_dir)}])
+    heroic_config(
+        config,
+        [
+            {"appName": "1207659252", "install_path": "/elsewhere/Tzar"},
+            {"appName": heroic.GOG_ID, "install_path": str(game_dir)},
+        ],
+    )
     monkeypatch.setattr(heroic, "CONFIG_DIRS", [config])
-    monkeypatch.setattr(game, "_steam_game_dirs", lambda: [])
+    monkeypatch.setattr(game, "_steam_game_dirs", list)
     monkeypatch.chdir(tmp_path)
     assert heroic.game_dirs() == [game_dir]
     assert game_dir.resolve() in game.find()
