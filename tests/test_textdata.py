@@ -6,6 +6,12 @@ from conftest import make_layout, make_textdata, menu_layout
 from mghd_resolution_mod import textdata
 
 
+def chunk_at(data: bytes, section: bytes, tag: bytes) -> tuple[int, int]:
+    found = textdata.find_chunk(data, section, tag)
+    assert found is not None, f"no {tag!r} in {section!r}"
+    return found
+
+
 def chunks(data: bytes) -> list[tuple[bytes, bytes]]:
     return [
         (data[e : e + 4], data[textdata._u32(data, e + 20) :][: textdata._u32(data, e + 24)])
@@ -80,7 +86,7 @@ def test_no_box_at_800x600():
 
 def test_find_chunk():
     data = make_textdata()
-    offset, size = textdata.find_chunk(data, b"SMNU", b"AP29")
+    offset, size = chunk_at(data, b"SMNU", b"AP29")
     assert data[offset : offset + size] == menu_layout()
     assert textdata.find_chunk(data, b"SMNU", b"APMK") is None
     assert textdata.find_chunk(data, b"XXXX", b"AP29") is None
@@ -92,12 +98,12 @@ def test_the_loading_hint():
     hinted = textdata.add_loading_hint(data)
     assert textdata.add_loading_hint(hinted) == hinted
     assert textdata.find_menu_version(hinted)[2] == textdata.MENU_VERSION  # the main menu's line, found as before
-    start, size = textdata.find_chunk(hinted, b"SMNU", b"AP50")
+    start, size = chunk_at(hinted, b"SMNU", b"AP50")
     _, elements = textdata.parse_layout(hinted[start : start + size])
     hint = dict(textdata.layout_props(elements[-1]))
     assert elements[-1][2:6] == list(textdata.HINT_RECT) and hint[6] == textdata.HINT_ID and hint[7] == 2
     assert hint[18] == textdata.HINT_FONT and hint[36] == [7, 8, 9] and 12 not in hint and 13 not in hint
-    strings_at, _ = textdata.find_chunk(hinted, b"STRT", b"AP50")
+    strings_at, _ = chunk_at(hinted, b"STRT", b"AP50")
     assert [(id_, text) for _, id_, text in textdata._strings(hinted, strings_at)] == [
         (0, b"seugue cover"),
         (1, b"Current Quest Name"),

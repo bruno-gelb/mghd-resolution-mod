@@ -53,12 +53,13 @@ def test_steam_gets_the_launch_and_uninstall_puts_the_old_one_back(steam_game):
     before = config.read_text()
     install.install(game_dir, SIZES, **quiet)
     record = install.set_up_launch(game_dir, **quiet)
-    assert record["store"] == "Steam"
+    assert record is not None and record["store"] == "Steam"
     assert steam.read(config, "73230") == launcher_value() and launcher_value().endswith(" run %command%")
     assert steam.read(config, "825730") == "other %command%"
     install.install(game_dir, SIZES, **quiet)  # again: the player's own options are still remembered
     install.set_up_launch(game_dir, **quiet)
-    assert install.status(game_dir).launch["entries"][0]["previous"] == "OLD=1 %command%"
+    launch_record = install.status(game_dir).launch
+    assert launch_record is not None and launch_record["entries"][0]["previous"] == "OLD=1 %command%"
     install.uninstall(game_dir, **quiet)
     assert config.read_text() == before
 

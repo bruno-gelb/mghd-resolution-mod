@@ -19,7 +19,7 @@ def fields(url: str) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
 
 
-def run_main(monkeypatch, capsys, *args) -> tuple[int, str]:
+def run_main(monkeypatch, capsys, *args) -> tuple[str | int | None, str]:
     monkeypatch.setattr(sys, "argv", ["mghd-resolution-mod", *map(str, args)])
     with pytest.raises(SystemExit) as exit_:
         cli.main()

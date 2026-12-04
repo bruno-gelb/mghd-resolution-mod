@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from mghd_resolution_mod import display, launch, layouts
@@ -7,7 +9,8 @@ PREFS = """<?xml version="1.0"?>
 <MajXPrefs><PixWidth>3440</PixWidth><PixHeight>1440</PixHeight><Windowed>1</Windowed><UseD3D>0</UseD3D>
 <Other>7</Other></MajXPrefs>
 """
-STATE = [
+# GNOME's DisplayConfig.GetCurrentState, as parse_state gets it: nested lists and dicts of mixed types
+STATE: list[Any] = [
     7,
     [
         [
@@ -61,7 +64,7 @@ def test_settings_file(tmp_path):
     prefs.write_text(PREFS)
     found = launch.find_prefs({"STEAM_COMPAT_DATA_PATH": str(prefix)})
     assert found == prefs
-    launch.set_prefs(found, (2560, 1080))
+    launch.set_prefs(prefs, (2560, 1080))
     assert prefs.read_text() == (
         PREFS.replace("3440", "2560")
         .replace("1440", "1080")
@@ -73,6 +76,7 @@ def test_settings_file(tmp_path):
 
 def test_the_display_from_gnome():
     d = display.parse_state(STATE)
+    assert d is not None
     assert d.size == (3440, 1440) and d.connector == "HDMI-1" and d.mode == "3440x1440@100.000"
     assert display.apply_args(d, 1, display.TEMPORARY) == [
         display.APPLY_SIGNATURE,
@@ -97,7 +101,7 @@ def test_the_display_from_gnome():
 @pytest.fixture
 def fake_run(game_dir, tmp_path, monkeypatch):
     """launch.run with GNOME, gamescope and the game faked; returns what happened."""
-    happened = {"scales": [], "started": None}
+    happened: dict[str, Any] = {"scales": [], "started": None}
     d = display.parse_state(STATE)
     monkeypatch.setattr(display, "current", lambda: d)
     monkeypatch.setattr(display, "set_scale", lambda _d, scale, method: happened["scales"].append((scale, method)))
