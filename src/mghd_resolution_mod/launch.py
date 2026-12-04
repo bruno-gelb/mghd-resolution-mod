@@ -210,7 +210,7 @@ def run(command: list[str], log_dir: Path | None = None) -> int:
     finally:
         for s, h in handlers.items():
             signal.signal(s, h)
-        if restore is not None:
+        if restore is not None and current is not None:  # restore is only set when current is
             try:
                 display.set_scale(current, restore, display.PERSISTENT)
                 log(f"display scale back to {restore:g}")

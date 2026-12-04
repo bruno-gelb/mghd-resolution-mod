@@ -64,6 +64,13 @@ def _original_layouts(game_dir: Path) -> list[str]:
     )
 
 
+def _layout_size(rel: str) -> layouts.Size:
+    size = layouts.parse_name(Path(rel).name)
+    if size is None:
+        raise InstallError(f"{rel} isn't a layout file name: the mod's record of what it installed is damaged")
+    return size
+
+
 def _is_modded(rel: str, data: bytes) -> bool:
     if rel == game.EXE:
         return loading_wait.is_patched(data)
@@ -160,11 +167,11 @@ def install(game_dir: Path, sizes: list[layouts.Size], log=print) -> Manifest:
     if patched:
         log("The loading screen waits for a key or a click before a single-player game starts")
     layout_files = {rel: data for rel, data in originals.items() if rel not in TEXT_FILES and rel != game.EXE}
-    original_layouts = {layouts.parse_name(Path(rel).name): data for rel, data in layout_files.items()}
+    original_layouts = {_layout_size(rel): data for rel, data in layout_files.items()}
     for rel, data in layout_files.items():
         _write(resolve(game_dir, rel), textdata.widen_version_box(data))
 
-    wanted = sorted({*sizes, *(layouts.parse_name(Path(rel).name) for rel in manifest.added)})
+    wanted = sorted({*sizes, *(_layout_size(rel) for rel in manifest.added)})
     generator = layouts.Generator(original_layouts)
     log(f"Generating {len(wanted)} layouts, about 25 seconds per group of sizes:")
     data_dir = resolve(game_dir, game.DATA)

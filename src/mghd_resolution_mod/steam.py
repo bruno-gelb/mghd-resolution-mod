@@ -95,7 +95,8 @@ def _root(toks: list[Token]) -> int:
 
 def _line_indent(text: str, at: int) -> str:
     line_start = text.rfind("\n", 0, at) + 1
-    return re.match(r"[ \t]*", text[line_start:at])[0]
+    line = text[line_start:at]
+    return line[: len(line) - len(line.lstrip(" \t"))]
 
 
 def get_options(text: str, app_id: str) -> str | None:

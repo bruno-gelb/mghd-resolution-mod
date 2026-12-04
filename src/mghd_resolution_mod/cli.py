@@ -161,7 +161,7 @@ def _launch_plan(path: Path, sizes: list[layouts.Size], wanted: bool) -> layouts
     elif current is None:
         click.echo("  - can't change your display's scale (not GNOME, or more than one display on): if it's")
         click.echo("    scaled, set it to 100% while you play;")
-    drawn, screen_ = (f"{render[0]}x{render[1]}", f"{size[0]}x{size[1]}") if render else ("", "")
+    drawn, screen_ = (f"{render[0]}x{render[1]}", f"{size[0]}x{size[1]}") if render and size else ("", "")
     if render and shutil.which("gamescope"):
         click.echo(f"  - draws the game at {drawn} and scales it up to your {screen_} screen with gamescope and FSR,")
         click.echo("    so the interface, which doesn't scale on its own, is bigger and sharp.")

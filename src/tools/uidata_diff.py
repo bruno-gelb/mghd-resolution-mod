@@ -24,7 +24,7 @@ def load(data_dir: Path, size: int | None):
     for p in sorted(data_dir.glob("UIData_*.dat")):
         m = re.fullmatch(r"UIData_(\d+)_(\d+)\.dat", p.name)
         b = p.read_bytes()
-        if size is None or len(b) == size:
+        if m and (size is None or len(b) == size):  # skips UIData_*.dat that aren't layouts
             files[(int(m[1]), int(m[2]))] = b
     return files
 

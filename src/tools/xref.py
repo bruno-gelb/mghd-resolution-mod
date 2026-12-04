@@ -14,7 +14,9 @@ md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
 def off2va(o):
     for s in pe.sections:
-        if s.PointerToRawData <= o < s.PointerToRawData + s.SizeOfRawData:
+        start, size = s.PointerToRawData, s.SizeOfRawData
+        assert start is not None and size is not None  # pefile types every header field as optional
+        if start <= o < start + size:
             return base + s.VirtualAddress + o - s.PointerToRawData
 
 

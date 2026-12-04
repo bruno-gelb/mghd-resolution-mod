@@ -17,6 +17,7 @@ import difflib
 import re
 import struct
 from collections import defaultdict
+from collections.abc import Sequence
 from functools import lru_cache
 
 from mghd_resolution_mod import textdata
@@ -59,7 +60,7 @@ def to_words(data: bytes) -> Words:
     return struct.unpack(f"<{len(data) // 4}i", data[: len(data) // 4 * 4])
 
 
-def to_bytes(words: Words) -> bytes:
+def to_bytes(words: Sequence[int]) -> bytes:
     return struct.pack(f"<{len(words)}i", *words)
 
 
@@ -72,7 +73,7 @@ def pick_base(files, W: int, H: int) -> tuple[int, int]:
     return min(fitting, key=lambda s: (abs(H - s[1]), abs(W - s[0])))
 
 
-def tolerance(delta: int) -> int:
+def tolerance(delta: float) -> int:
     return max(2, round(abs(delta) * 0.035))
 
 
@@ -206,8 +207,9 @@ class Generator:
     def _learn(self, base: Size) -> dict[int, str]:
         rules = learn_rules(self.files, base)
         hud = self.huds[base]
-        for off in KEEP.get(hud[1], []) if hud else []:
-            rules.pop((hud[0] + off) // 4, None)
+        if hud:
+            for off in KEEP.get(hud[1], []):
+                rules.pop((hud[0] + off) // 4, None)
         return rules
 
     def base_for(self, size: Size) -> Size:

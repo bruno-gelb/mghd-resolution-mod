@@ -261,6 +261,8 @@ def add_loading_hint(data: bytes) -> bytes:
     data = _replace_chunk(data, strings_entry, table)
 
     screen_entry = _chunk_entry(data, SCREENS, LOADING_SCREEN)
+    if screen_entry is None:
+        raise FormatError("the loading screen is gone after adding its string")
     start, size = _u32(data, screen_entry + 20), _u32(data, screen_entry + 24)
     header, elements = parse_layout(data[start : start + size])
     name = next((e for e in elements if dict(layout_props(e)).get(6) == QUEST_NAME_ID), None)
@@ -271,5 +273,5 @@ def add_loading_hint(data: bytes) -> bytes:
         if key in (12, 13):  # its background picture
             continue
         value = {7: hint_string, 6: HINT_ID, 18: HINT_FONT}.get(key, value)
-        hint += [key, len(value), *value] if key in COUNTED_KEYS else [key, value]
+        hint += [key, len(value), *value] if isinstance(value, list) else [key, value]  # a list for COUNTED_KEYS
     return _replace_chunk(data, screen_entry, build_layout(header, [*elements, [*hint, -1]]))
