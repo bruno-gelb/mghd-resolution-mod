@@ -56,8 +56,8 @@ PLACEHOLDERS = {
     "Sleep": 0x33333333,
 }
 
-PROGRESS = re.compile(rb"\xA1....\x83\xEC\x14\x85\xC0", re.S)  # mov eax, [screen]; sub esp, 0x14; test eax, eax
-CAME_FROM = re.compile(rb"\x3D\x41\x50\x37\x33\x0F\x85....\xA3(....)", re.S)  # cmp eax, 'AP73'; jne; mov [g], eax
+PROGRESS = re.compile(rb"\xA1....\x83\xEC\x14\x85\xC0", re.DOTALL)  # mov eax, [screen]; sub esp, 0x14; test eax, eax
+CAME_FROM = re.compile(rb"\x3D\x41\x50\x37\x33\x0F\x85....\xA3(....)", re.DOTALL)  # cmp eax, 'AP73'; jne; mov [g], eax
 MIN_PROGRESS_CALLS = 6
 
 
@@ -148,7 +148,7 @@ class Code:
     def function_start(self, va: int) -> int:
         """The start of the function around va: just after the int3 padding the compiler puts between functions."""
         o = self.text.raw + va - self.start
-        for back in range(0, 0x8000):
+        for back in range(0x8000):
             if self.pe.data[o - back - 1] == 0xCC and self.pe.data[o - back - 2] == 0xCC:
                 return va - back
         raise PatchError(f"no function start before {va:#x}")

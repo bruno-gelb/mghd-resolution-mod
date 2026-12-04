@@ -128,14 +128,14 @@ def learn_rules(files: dict[Size, Words], base: Size) -> dict[int, str]:
                 if same_family:
                     family[i1 + k].append(vote)
     rules = {}
-    for i in everyone:
+    for i, moves in everyone.items():
         f = [v for v in family.get(i, []) if v != "?"]
         if f:
             best = max(set(f), key=f.count)
             if best is not None and f.count(best) > len(f) - f.count(best):
                 rules[i] = best
             continue  # the family decided, or it's placed by hand within the family
-        votes = everyone[i] - {"?"}
+        votes = moves - {"?"}
         if len(votes) == 1 and None not in votes:
             rules[i] = next(iter(votes))
     for i in list(rules):

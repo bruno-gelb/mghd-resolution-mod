@@ -1,5 +1,6 @@
-from mghd_resolution_mod import layouts
 from conftest import make_layout
+
+from mghd_resolution_mod import layouts
 
 
 def originals():

@@ -58,9 +58,9 @@ def detect_screen() -> tuple[int, int] | None:
             w, h = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
             return (w, h) if w > 0 and h > 0 else None
         out = subprocess.run(
-            ["xrandr", "--current"], capture_output=True, text=True, timeout=5, env=procs.child_env()
+            ["xrandr", "--current"], capture_output=True, text=True, timeout=5, check=False, env=procs.child_env()
         ).stdout
         match = re.search(r" connected primary (\d+)x(\d+)", out) or re.search(r" connected (\d+)x(\d+)", out)
         return (int(match.group(1)), int(match.group(2))) if match else None
-    except Exception:
+    except Exception:  # noqa: BLE001  # best effort: "can't tell" is a valid answer, never a crash
         return None

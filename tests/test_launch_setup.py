@@ -3,12 +3,12 @@ import shutil
 import sys
 
 import pytest
-
-from mghd_resolution_mod import heroic, install, launch_setup, steam
 from test_steam import CONFIG
 
+from mghd_resolution_mod import heroic, install, launch_setup, steam
+
 SIZES = [(2560, 1080)]
-quiet = dict(log=lambda _: None)
+quiet = {"log": lambda _: None}
 linux_only = pytest.mark.skipif(sys.platform == "win32", reason="the launch is set up on Linux only")
 
 

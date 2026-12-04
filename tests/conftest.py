@@ -167,5 +167,5 @@ def no_real_launchers(monkeypatch):
     from mghd_resolution_mod import heroic, launch_setup
 
     monkeypatch.setattr(heroic, "CONFIG_DIRS", [])
-    monkeypatch.setattr(launch_setup.game, "_steam_roots", lambda: [])
+    monkeypatch.setattr(launch_setup.game, "_steam_roots", list)
     monkeypatch.setattr(launch_setup, "running", lambda store: False)

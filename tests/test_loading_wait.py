@@ -152,7 +152,7 @@ def test_unknown_programs_are_left_alone():
         lw.patch(program(network_as_method=False)[0])
     with pytest.raises(lw.PatchError, match="progress"):
         lw.patch(program(extra_progress=True)[0])
-    data, a = program()
+    data, _ = program()
     with pytest.raises(lw.PatchError):
         lw.patch(lw.patch(data))  # the free space is taken already
 

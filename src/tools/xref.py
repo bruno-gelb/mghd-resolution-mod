@@ -1,6 +1,10 @@
 """Light xref: str <text> -> VA + raw-byte refs with local disassembly; dis <va> <n>."""
 
-import sys, struct, capstone, pefile
+import struct
+import sys
+
+import capstone
+import pefile
 
 pe = pefile.PE(sys.argv[1], fast_load=True)
 data = pe.__data__

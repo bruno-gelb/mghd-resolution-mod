@@ -12,9 +12,9 @@ PyInstaller's bootloader ourselves.
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
-import struct
 import tempfile
 from importlib.metadata import version
 from pathlib import Path
@@ -145,9 +145,11 @@ def notices() -> str:
         return f"{'=' * 79}\n{title}\n{'=' * 79}\n\n{texts}\n\n"
 
     parts = [
-        f"{DIST_NAME} ({PRODUCT}), {URL}\n"
-        "Copyright (c) 2026 Bruno Gelb, under the MIT License (below). This program bundles the software listed\n"
-        "after it, each under its own license.\n\n",
+        (
+            f"{DIST_NAME} ({PRODUCT}), {URL}\n"
+            "Copyright (c) 2026 Bruno Gelb, under the MIT License (below). This program bundles the software listed\n"
+            "after it, each under its own license.\n\n"
+        ),
         section(f"{PRODUCT}: MIT License", ROOT / "LICENSE"),
     ]
     parts += [

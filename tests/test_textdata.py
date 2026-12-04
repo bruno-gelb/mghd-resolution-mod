@@ -1,9 +1,9 @@
 import struct
 
 import pytest
+from conftest import make_layout, make_textdata, menu_layout
 
 from mghd_resolution_mod import textdata
-from conftest import make_layout, make_textdata, menu_layout
 
 
 def chunks(data: bytes) -> list[tuple[bytes, bytes]]:
@@ -23,7 +23,7 @@ def test_label_puts_the_mod_in_front_of_the_menu_line():
 def test_label_keeps_every_other_string_and_chunk():
     data = make_textdata()
     before, after = chunks(data), chunks(textdata.label(data, "0.1.0"))
-    changed = [i for i, (a, b) in enumerate(zip(before, after)) if a != b]
+    changed = [i for i, (a, b) in enumerate(zip(before, after, strict=True)) if a != b]
     assert [before[i][0] for i in changed] == [b"GMTX"]
     strings = textdata._strings(
         textdata.label(data, "0.1.0"),
@@ -93,7 +93,7 @@ def test_the_loading_hint():
     assert textdata.add_loading_hint(hinted) == hinted
     assert textdata.find_menu_version(hinted)[2] == textdata.MENU_VERSION  # the main menu's line, found as before
     start, size = textdata.find_chunk(hinted, b"SMNU", b"AP50")
-    header, elements = textdata.parse_layout(hinted[start : start + size])
+    _, elements = textdata.parse_layout(hinted[start : start + size])
     hint = dict(textdata.layout_props(elements[-1]))
     assert elements[-1][2:6] == list(textdata.HINT_RECT) and hint[6] == textdata.HINT_ID and hint[7] == 2
     assert hint[18] == textdata.HINT_FONT and hint[36] == [7, 8, 9] and 12 not in hint and 13 not in hint

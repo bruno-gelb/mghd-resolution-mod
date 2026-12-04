@@ -62,7 +62,7 @@ def facts() -> list[str]:
     lines = [f"Mod: {__version__} ({build})", f"System: {platform.platform()}"]
     try:
         screens = ", ".join(f"{w}x{h}" for w, h in screen.detect_screens()) or "couldn't tell"
-    except Exception as error:  # the report must work whatever broke
+    except Exception as error:  # noqa: BLE001  # the report must work whatever broke
         screens = f"couldn't tell ({error})"
     lines.append(f"Screens: {screens}")
     if game_dir is not None:
