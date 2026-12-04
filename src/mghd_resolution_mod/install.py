@@ -49,16 +49,19 @@ def _manifest(game_dir: Path) -> Manifest | None:
     try:
         return Manifest.load(_backup(game_dir))
     except DamagedManifest as error:
-        raise InstallError(f"the mod's backup record is damaged: {error}. The original files are still in "
-                           f"{BACKUP_DIR}/; restore them by hand, or have Steam or GOG verify the game's files and "
-                           "delete that folder") from error
+        raise InstallError(
+            f"the mod's backup record is damaged: {error}. The original files are still in "
+            f"{BACKUP_DIR}/; restore them by hand, or have Steam or GOG verify the game's files and "
+            "delete that folder"
+        ) from error
 
 
 def _original_layouts(game_dir: Path) -> list[str]:
     """The game's own layouts in its Data folder, as paths relative to the game folder."""
     data = resolve(game_dir, game.DATA)
-    return sorted(f"{game.DATA}/{p.name}" for p in data.iterdir()
-                  if layouts.parse_name(p.name) in layouts.ORIGINAL_SIZES)
+    return sorted(
+        f"{game.DATA}/{p.name}" for p in data.iterdir() if layouts.parse_name(p.name) in layouts.ORIGINAL_SIZES
+    )
 
 
 def _is_modded(rel: str, data: bytes) -> bool:
@@ -119,10 +122,12 @@ def _originals(game_dir: Path, manifest: Manifest, log) -> dict[str, bytes]:
             saved.parent.mkdir(parents=True, exist_ok=True)
             saved.write_bytes(current)
         elif modded and not saved.is_file():
-            raise InstallError(f"{rel} was already changed by something else, and there's no backup of it. Restore "
-                               "the game's files first: in Steam, Properties, Installed Files, Verify integrity of "
-                               "game files; in Heroic, Verify and Repair on the game's page; in GOG Galaxy, Manage "
-                               "installation, Verify / Repair")
+            raise InstallError(
+                f"{rel} was already changed by something else, and there's no backup of it. Restore "
+                "the game's files first: in Steam, Properties, Installed Files, Verify integrity of "
+                "game files; in Heroic, Verify and Repair on the game's page; in GOG Galaxy, Manage "
+                "installation, Verify / Repair"
+            )
         result[rel] = saved.read_bytes()
         if rel not in manifest.changed:
             manifest.changed.append(rel)

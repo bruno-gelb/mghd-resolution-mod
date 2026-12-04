@@ -2,7 +2,7 @@ import pytest
 
 from mghd_resolution_mod import steam
 
-CONFIG = '''"UserLocalConfigStore"
+CONFIG = """"UserLocalConfigStore"
 {
 \t"Software"
 \t{
@@ -29,7 +29,7 @@ CONFIG = '''"UserLocalConfigStore"
 \t\t"Cached"\t\t"{\\"a\\":\\"b\\\\c\\"}"
 \t}
 }
-'''
+"""
 
 
 def test_adds_the_options_to_the_games_entry_and_nothing_else():

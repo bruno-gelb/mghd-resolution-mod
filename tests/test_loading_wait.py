@@ -17,7 +17,7 @@ class Asm:
     """Functions laid out like a compiler does: int3 padding between them."""
 
     def __init__(self):
-        self.code = bytearray(b"\xCC" * 16)
+        self.code = bytearray(b"\xcc" * 16)
         self.labels: dict[str, int] = {}
         self.fixups: list[tuple[int, str]] = []
 
@@ -28,11 +28,11 @@ class Asm:
         self.labels[name] = len(self.code)
         for part in parts:
             if isinstance(part, tuple):  # ("call", target)
-                self.code += b"\xE8\0\0\0\0"
+                self.code += b"\xe8\0\0\0\0"
                 self.fixups.append((len(self.code) - 4, part[1]))
             else:
                 self.code += part
-        self.code += b"\xC3" + b"\xCC" * 16
+        self.code += b"\xc3" + b"\xcc" * 16
 
     def build(self) -> bytes:
         for at, name in self.fixups:
@@ -42,24 +42,29 @@ class Asm:
 
 def program(network_as_method=True, extra_progress=False) -> tuple[bytes, Asm]:
     a = Asm()
-    a.function("progress", b"\xA1\x08\x17\x7C\x00\x83\xEC\x14\x85\xC0")
+    a.function("progress", b"\xa1\x08\x17\x7c\x00\x83\xec\x14\x85\xc0")
     a.function("loader", *[("call", "progress")] * 8)
     for name in ("quest", "freestyle", "expansion", "network"):
-        a.function(name, b"\x8B\xCE", ("call", "loader"))  # mov ecx, esi; call loader
-    a.function("screens",
-               ("call", "quest"),
-               b"\x6A\x00", ("call", "freestyle"),           # push 0
-               b"\x52", ("call", "expansion"),               # push edx
-               b"\x8B\xC8" if network_as_method else b"\x50", ("call", "network"),  # mov ecx, eax
-               b"\x3D\x41\x50\x37\x33\x0F\x85\0\0\0\0\xA3" + struct.pack("<I", CAME_FROM))
+        a.function(name, b"\x8b\xce", ("call", "loader"))  # mov ecx, esi; call loader
+    a.function(
+        "screens",
+        ("call", "quest"),
+        b"\x6a\x00",
+        ("call", "freestyle"),  # push 0
+        b"\x52",
+        ("call", "expansion"),  # push edx
+        b"\x8b\xc8" if network_as_method else b"\x50",
+        ("call", "network"),  # mov ecx, eax
+        b"\x3d\x41\x50\x37\x33\x0f\x85\0\0\0\0\xa3" + struct.pack("<I", CAME_FROM),
+    )
     if extra_progress:
-        a.function("progress2", b"\xA1\x08\x17\x7C\x00\x83\xEC\x14\x85\xC0")
+        a.function("progress2", b"\xa1\x08\x17\x7c\x00\x83\xec\x14\x85\xc0")
         a.function("loader2", *[("call", "progress2")] * 8)
     code = a.build()
     # Like a linker: the section's size in the file is its code's, rounded up to the file alignment. Pad the code so
     # the free space left is a little more than the routine needs, as in the game's exes.
     free = len(lw.WAIT_CODE) + 40
-    code += b"\xCC" * ((-(len(code) + free)) % FILE_ALIGNMENT)
+    code += b"\xcc" * ((-(len(code) + free)) % FILE_ALIGNMENT)
     return pe(code, len(code) + free), a
 
 
@@ -76,10 +81,10 @@ def pe(code: bytes, text_size: int) -> bytes:
         for k, f in enumerate(funcs):
             struct.pack_into("<I", idata, lookup + 4 * k, IDATA_RVA + pos)
             struct.pack_into("<I", idata, slots + 4 * k, IDATA_RVA + pos)
-            idata[pos + 2:pos + 2 + len(f)] = f.encode()
+            idata[pos + 2 : pos + 2 + len(f)] = f.encode()
             pos += 2 + len(f) + 1
         dll_at = pos
-        idata[pos:pos + len(dll)] = dll.encode()
+        idata[pos : pos + len(dll)] = dll.encode()
         pos += len(dll) + 1
         descriptors.append((IDATA_RVA + lookup, IDATA_RVA + dll_at, IDATA_RVA + slots))
     for k, (lookup, dll, slots) in enumerate(descriptors):
@@ -89,8 +94,8 @@ def pe(code: bytes, text_size: int) -> bytes:
     head[:2] = b"MZ"
     struct.pack_into("<I", head, 0x3C, 0x80)
     head[0x80:0x84] = b"PE\0\0"
-    struct.pack_into("<HH", head, 0x84, 0x14C, 2)          # i386, 2 sections
-    struct.pack_into("<H", head, 0x94, 0xE0)               # optional header size
+    struct.pack_into("<HH", head, 0x84, 0x14C, 2)  # i386, 2 sections
+    struct.pack_into("<H", head, 0x94, 0xE0)  # optional header size
     opt = 0x98
     struct.pack_into("<H", head, opt, 0x10B)
     struct.pack_into("<I", head, opt + 28, BASE)
@@ -130,7 +135,7 @@ def test_the_single_player_starts_go_through_the_wait_and_the_network_start_does
         assert calls_to(patched, a, name) == plan.cave
     assert calls_to(patched, a, "network") == plan.loader
     cave = TEXT_RAW + plan.cave - BASE - TEXT_RVA
-    routine = patched[cave:cave + len(lw.WAIT_CODE)]
+    routine = patched[cave : cave + len(lw.WAIT_CODE)]
     assert plan.cave + 5 + struct.unpack_from("<i", routine, 1)[0] == plan.loader
     assert struct.unpack_from("<I", routine, 7)[0] == CAME_FROM
     assert struct.unpack_from("<I", routine, 46)[0] == plan.imports["PeekMessageA"]

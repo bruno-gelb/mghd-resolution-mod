@@ -7,8 +7,10 @@ from conftest import make_layout, make_textdata, menu_layout
 
 
 def chunks(data: bytes) -> list[tuple[bytes, bytes]]:
-    return [(data[e:e + 4], data[textdata._u32(data, e + 20):][:textdata._u32(data, e + 24)])
-            for e in textdata._entries(data)]
+    return [
+        (data[e : e + 4], data[textdata._u32(data, e + 20) :][: textdata._u32(data, e + 24)])
+        for e in textdata._entries(data)
+    ]
 
 
 def test_label_puts_the_mod_in_front_of_the_menu_line():
@@ -23,8 +25,10 @@ def test_label_keeps_every_other_string_and_chunk():
     before, after = chunks(data), chunks(textdata.label(data, "0.1.0"))
     changed = [i for i, (a, b) in enumerate(zip(before, after)) if a != b]
     assert [before[i][0] for i in changed] == [b"GMTX"]
-    strings = textdata._strings(textdata.label(data, "0.1.0"), textdata._u32(
-        textdata.label(data, "0.1.0"), textdata.find_menu_version(textdata.label(data, "0.1.0"))[0] + 20))
+    strings = textdata._strings(
+        textdata.label(data, "0.1.0"),
+        textdata._u32(textdata.label(data, "0.1.0"), textdata.find_menu_version(textdata.label(data, "0.1.0"))[0] + 20),
+    )
     assert [s[1] for s in strings] == list(range(0x50, 0x58))
     assert strings[-1][2] == b"string 87"
 
@@ -77,7 +81,7 @@ def test_no_box_at_800x600():
 def test_find_chunk():
     data = make_textdata()
     offset, size = textdata.find_chunk(data, b"SMNU", b"AP29")
-    assert data[offset:offset + size] == menu_layout()
+    assert data[offset : offset + size] == menu_layout()
     assert textdata.find_chunk(data, b"SMNU", b"APMK") is None
     assert textdata.find_chunk(data, b"XXXX", b"AP29") is None
     assert textdata.find_chunk(b"not an archive", b"SMNU", b"AP29") is None
@@ -89,13 +93,16 @@ def test_the_loading_hint():
     assert textdata.add_loading_hint(hinted) == hinted
     assert textdata.find_menu_version(hinted)[2] == textdata.MENU_VERSION  # the main menu's line, found as before
     start, size = textdata.find_chunk(hinted, b"SMNU", b"AP50")
-    header, elements = textdata.parse_layout(hinted[start:start + size])
+    header, elements = textdata.parse_layout(hinted[start : start + size])
     hint = dict(textdata.layout_props(elements[-1]))
     assert elements[-1][2:6] == list(textdata.HINT_RECT) and hint[6] == textdata.HINT_ID and hint[7] == 2
     assert hint[18] == textdata.HINT_FONT and hint[36] == [7, 8, 9] and 12 not in hint and 13 not in hint
     strings_at, _ = textdata.find_chunk(hinted, b"STRT", b"AP50")
     assert [(id_, text) for _, id_, text in textdata._strings(hinted, strings_at)] == [
-        (0, b"seugue cover"), (1, b"Current Quest Name"), (2, textdata.HINT)]
+        (0, b"seugue cover"),
+        (1, b"Current Quest Name"),
+        (2, textdata.HINT),
+    ]
     assert textdata.find_menu_version(textdata.label(hinted, "1.0"))[2].startswith(b"mghd-resolution-mod 1.0")
 
 

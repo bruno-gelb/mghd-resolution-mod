@@ -45,18 +45,28 @@ class SizeParam(click.ParamType):
 
 
 size_option = click.option(
-    "--size", "sizes", type=SizeParam(), multiple=True,
+    "--size",
+    "sizes",
+    type=SizeParam(),
+    multiple=True,
     help="Also make a layout for this size, like 1720x720 (for a scaler such as gamescope). Can be given more than "
-         "once.")
+    "once.",
+)
 game_dir_option = click.option(
-    "--game-dir", type=click.Path(exists=True, file_okay=False, path_type=Path),
-    help="The game folder (the one with MajestyHD.exe), if it isn't found on its own.")
+    "--game-dir",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    help="The game folder (the one with MajestyHD.exe), if it isn't found on its own.",
+)
 yes_option = click.option("--yes", "-y", is_flag=True, help="Don't ask anything.")
 no_launch_option = click.option(
-    "--no-launch", is_flag=True,
-    help="Linux: don't make Steam or Heroic start the game through the mod (100%% display scale, gamescope).")
-GAMESCOPE_HINT = ("install it (Ubuntu and Debian: sudo apt install gamescope; Fedora: sudo dnf install gamescope; "
-                  "Arch: sudo pacman -S gamescope)")
+    "--no-launch",
+    is_flag=True,
+    help="Linux: don't make Steam or Heroic start the game through the mod (100%% display scale, gamescope).",
+)
+GAMESCOPE_HINT = (
+    "install it (Ubuntu and Debian: sudo apt install gamescope; Fedora: sudo dnf install gamescope; "
+    "Arch: sudo pacman -S gamescope)"
+)
 
 
 def _show_licenses(ctx: click.Context, _param, value: bool) -> None:
@@ -65,8 +75,9 @@ def _show_licenses(ctx: click.Context, _param, value: bool) -> None:
     if NOTICES.is_file():
         click.echo(NOTICES.read_text(encoding="utf-8"))
     else:
-        click.echo("This copy isn't a release build, so it has no third-party notices: see the README's License "
-                   "section.")
+        click.echo(
+            "This copy isn't a release build, so it has no third-party notices: see the README's License section."
+        )
     ctx.exit()
 
 
@@ -82,14 +93,16 @@ def _pick_game_dir(given: Path | None) -> Path:
     if given:
         report.game_dir = given
         if not game.is_game_dir(given):
-            raise install.InstallError(f"{given} doesn't look like the Majesty Gold HD folder (no {game.EXE} and "
-                                       f"{game.DATA} folder in it)")
+            raise install.InstallError(
+                f"{given} doesn't look like the Majesty Gold HD folder (no {game.EXE} and {game.DATA} folder in it)"
+            )
         return given.resolve()
     found = game.find()
     if not found:
         raise install.InstallError(
             "couldn't find the game. Put this program in the Majesty HD folder and run it from there, or pass the "
-            "folder: --game-dir \"<path to Majesty HD>\"")
+            'folder: --game-dir "<path to Majesty HD>"'
+        )
     if len(found) == 1:
         return found[0]
     return found[_menu("Found more than one Majesty folder:", [str(p) for p in found]) - 1]
@@ -132,7 +145,7 @@ def _launch_plan(path: Path, sizes: list[layouts.Size], wanted: bool) -> layouts
         if wanted and sys.platform != "win32":
             click.echo("This folder isn't a Steam or Heroic install, so the mod can't set how the game starts. For the")
             click.echo("same as there, have your launcher start the game through this program:")
-            click.echo("\"<this program>\" run <the game's command>.\n")
+            click.echo('"<this program>" run <the game\'s command>.\n')
         return None
     current = display.current()
     size = launch.screen_size(current)
@@ -183,8 +196,13 @@ def _with_launcher_closed(action, yes: bool, what: str) -> bool:
                 return False
 
 
-def _do_install(path: Path, sizes: list[layouts.Size], render: layouts.Size | None = None, launch_wanted: bool = True,
-                yes: bool = False) -> None:
+def _do_install(
+    path: Path,
+    sizes: list[layouts.Size],
+    render: layouts.Size | None = None,
+    launch_wanted: bool = True,
+    yes: bool = False,
+) -> None:
     log = lambda line: click.echo(f"  {line}")  # noqa: E731
     install.install(path, sizes, log=log)
     launch_set = False
@@ -207,8 +225,9 @@ def _do_install(path: Path, sizes: list[layouts.Size], render: layouts.Size | No
 
 
 def _do_uninstall(path: Path, yes: bool = False) -> None:
-    done = _with_launcher_closed(lambda: install.uninstall(path, log=lambda line: click.echo(f"  {line}")), yes,
-                                 "removing the mod")
+    done = _with_launcher_closed(
+        lambda: install.uninstall(path, log=lambda line: click.echo(f"  {line}")), yes, "removing the mod"
+    )
     if not done:
         raise install.InstallError("nothing was changed")
     click.echo("\nDone: the game is back to how it was. If its resolution was one of the mod's, the game falls back")
@@ -219,9 +238,11 @@ def _interactive(path: Path, state: install.Status, extra: list[layouts.Size]) -
     if state.installed:
         if state.reverted:
             click.echo("The mod is installed, but the game's files were put back, probably by a game update.\n")
-        picked = _menu("What now?", ["install again (and add any new sizes)",
-                                     "remove the mod and put the original files back", "nothing"],
-                       default=1 if state.reverted else 3)
+        picked = _menu(
+            "What now?",
+            ["install again (and add any new sizes)", "remove the mod and put the original files back", "nothing"],
+            default=1 if state.reverted else 3,
+        )
         if picked == 1:
             click.echo()
             sizes = _plan(extra)
@@ -242,8 +263,14 @@ def _interactive(path: Path, state: install.Status, extra: list[layouts.Size]) -
 @size_option
 @game_dir_option
 @click.version_option(__version__, prog_name=PROG)
-@click.option("--licenses", is_flag=True, expose_value=False, is_eager=True, callback=_show_licenses,
-              help="Show the licenses of the mod and of the software bundled with it, and exit.")
+@click.option(
+    "--licenses",
+    is_flag=True,
+    expose_value=False,
+    is_eager=True,
+    callback=_show_licenses,
+    help="Show the licenses of the mod and of the software bundled with it, and exit.",
+)
 @click.pass_context
 def cli(ctx: click.Context, sizes: tuple, game_dir: Path | None) -> None:
     """Resolution mod for Majesty Gold HD: interface layouts for ultrawide, 1440p, 4K and more.

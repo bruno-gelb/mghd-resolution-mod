@@ -38,7 +38,7 @@ def _pe_timestamp(data: bytes) -> int | None:
     if len(data) < 0x40 or data[:2] != b"MZ":
         return None
     pe = struct.unpack_from("<I", data, 0x3C)[0]
-    if data[pe:pe + 4] != b"PE\0\0" or len(data) < pe + 12:
+    if data[pe : pe + 4] != b"PE\0\0" or len(data) < pe + 12:
         return None
     return struct.unpack_from("<I", data, pe + 8)[0]
 
@@ -50,8 +50,10 @@ def _exe(folder: Path) -> str | None:
         return None
     data = exe.read_bytes()
     timestamp = _pe_timestamp(data)
-    return (f"{exe.name}, {len(data):,} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}, "
-            f"PE timestamp {'not a PE file' if timestamp is None else timestamp}")
+    return (
+        f"{exe.name}, {len(data):,} bytes, SHA-256 {hashlib.sha256(data).hexdigest()}, "
+        f"PE timestamp {'not a PE file' if timestamp is None else timestamp}"
+    )
 
 
 def facts() -> list[str]:
@@ -88,9 +90,11 @@ def issue_url(message: str, traceback: str | None = None) -> str:
     details = "\n".join(f"- {line}" for line in facts())
 
     def body(trace: str | None) -> str:
-        text = ("## Impact\n\n<!-- Optional: how much this stops you from playing. -->\n\n"
-                f"## Details\n\n<!-- Optional: what you were doing. -->\n\nThe installer stopped with:\n\n"
-                f"```\n{message}\n```\n\n{details}\n")
+        text = (
+            "## Impact\n\n<!-- Optional: how much this stops you from playing. -->\n\n"
+            f"## Details\n\n<!-- Optional: what you were doing. -->\n\nThe installer stopped with:\n\n"
+            f"```\n{message}\n```\n\n{details}\n"
+        )
         if trace:
             text += f"\n<details><summary>Traceback</summary>\n\n```\n{trace}\n```\n\n</details>\n"
         return text

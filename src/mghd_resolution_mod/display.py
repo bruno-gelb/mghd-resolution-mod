@@ -26,6 +26,7 @@ TEMPORARY, PERSISTENT = 1, 2
 @dataclass
 class Display:
     """The one active display: what ApplyMonitorsConfig needs to change its scale."""
+
     serial: int
     x: int
     y: int
@@ -41,8 +42,14 @@ class Display:
 def _busctl(*args: str, json_out: bool = False) -> str:
     # Steam's own LD_LIBRARY_PATH and LD_PRELOAD (its runtime, its overlay) are for the game, not for busctl.
     command = ["busctl", "--user", *(["--json=short"] if json_out else []), "call", *BUS, *args]
-    return subprocess.run(command, capture_output=True, text=True, timeout=10, check=True,
-                          env=procs.child_env("LD_LIBRARY_PATH", "LD_PRELOAD")).stdout
+    return subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+        env=procs.child_env("LD_LIBRARY_PATH", "LD_PRELOAD"),
+    ).stdout
 
 
 def parse_state(state: list) -> Display | None:
@@ -59,8 +66,9 @@ def parse_state(state: list) -> Display | None:
             continue
         for mode in modes:
             if mode[6].get("is-current", {}).get("data"):
-                return Display(serial, x, y, scale, transform, primary, connector, mode[0], (mode[1], mode[2]),
-                               list(mode[5]))
+                return Display(
+                    serial, x, y, scale, transform, primary, connector, mode[0], (mode[1], mode[2]), list(mode[5])
+                )
     return None
 
 
@@ -77,10 +85,22 @@ def current() -> Display | None:
 def apply_args(display: Display, scale: float, method: int) -> list[str]:
     """ApplyMonitorsConfig's arguments for busctl: the display as it is, with another scale."""
     target = min(display.scales, key=lambda s: abs(s - scale)) if display.scales else scale
-    return [APPLY_SIGNATURE, str(display.serial), str(method),
-            "1", str(display.x), str(display.y), repr(target), str(display.transform),
-            "true" if display.primary else "false", "1", display.connector, display.mode, "0",
-            "0"]
+    return [
+        APPLY_SIGNATURE,
+        str(display.serial),
+        str(method),
+        "1",
+        str(display.x),
+        str(display.y),
+        repr(target),
+        str(display.transform),
+        "true" if display.primary else "false",
+        "1",
+        display.connector,
+        display.mode,
+        "0",
+        "0",
+    ]
 
 
 def set_scale(display: Display, scale: float, method: int) -> None:

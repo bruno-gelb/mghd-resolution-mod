@@ -44,7 +44,7 @@ def tokens(text: str) -> list[Token]:
     while at < len(text):
         m = TOKEN.match(text, at)
         if not m:
-            raise VdfError(f"unexpected {text[at:at + 20]!r} at {at}")
+            raise VdfError(f"unexpected {text[at : at + 20]!r} at {at}")
         if m[1] is not None:
             found.append(Token("str", unescape(m[1]), m.start(), m.end()))
         elif m[2]:
@@ -130,7 +130,7 @@ def set_options(text: str, app_id: str, value: str) -> str:
         current = _find(toks, app, KEY, block=False)
         if current is not None:
             t = toks[current]
-            result = text[:t.start] + quoted + text[t.end:]
+            result = text[: t.start] + quoted + text[t.end :]
         else:
             close = toks[_block_end(toks, app)]
             indent = _line_indent(text, close.start) + "\t"

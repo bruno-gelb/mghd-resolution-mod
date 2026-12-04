@@ -85,8 +85,9 @@ class SettingsError(ValueError):
 def _load(settings: Path) -> dict:
     data = _json(settings)
     if not isinstance(data, dict) or not isinstance(data.get(GOG_ID), dict):
-        raise SettingsError(f"{settings} isn't there or isn't Heroic's: start the game from Heroic once, quit it, "
-                            "and run this again")
+        raise SettingsError(
+            f"{settings} isn't there or isn't Heroic's: start the game from Heroic once, quit it, and run this again"
+        )
     return data
 
 

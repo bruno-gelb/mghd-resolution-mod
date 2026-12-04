@@ -49,8 +49,12 @@ WAIT_CODE = bytes.fromhex(
 )
 LOADER_REL = 1  # the routine's first instruction: call rel32 to the loader
 FIXUPS = {"came_from": [7], "PeekMessageA": [46, 71, 92, 117], "DispatchMessageA": [196], "Sleep": [206]}
-PLACEHOLDERS = {"came_from": 0x44444444, "PeekMessageA": 0x11111111, "DispatchMessageA": 0x22222222,
-                "Sleep": 0x33333333}
+PLACEHOLDERS = {
+    "came_from": 0x44444444,
+    "PeekMessageA": 0x11111111,
+    "DispatchMessageA": 0x22222222,
+    "Sleep": 0x33333333,
+}
 
 PROGRESS = re.compile(rb"\xA1....\x83\xEC\x14\x85\xC0", re.S)  # mov eax, [screen]; sub esp, 0x14; test eax, eax
 CAME_FROM = re.compile(rb"\x3D\x41\x50\x37\x33\x0F\x85....\xA3(....)", re.S)  # cmp eax, 'AP73'; jne; mov [g], eax
@@ -95,7 +99,7 @@ def read_pe(data: bytes) -> Pe:
     if len(data) < 0x40 or data[:2] != b"MZ":
         raise PatchError("not a Windows program")
     pe = struct.unpack_from("<I", data, 0x3C)[0]
-    if data[pe:pe + 4] != b"PE\0\0" or struct.unpack_from("<H", data, pe + 24)[0] != 0x10B:
+    if data[pe : pe + 4] != b"PE\0\0" or struct.unpack_from("<H", data, pe + 24)[0] != 0x10B:
         raise PatchError("not a 32-bit Windows program")
     count = struct.unpack_from("<H", data, pe + 6)[0]
     first = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
@@ -103,7 +107,7 @@ def read_pe(data: bytes) -> Pe:
     for k in range(count):
         h = first + 40 * k
         vsize, rva, raw_size, raw = struct.unpack_from("<IIII", data, h + 8)
-        sections.append(Section(data[h:h + 8].rstrip(b"\0"), h, rva, vsize, raw, raw_size))
+        sections.append(Section(data[h : h + 8].rstrip(b"\0"), h, rva, vsize, raw, raw_size))
     return Pe(data, struct.unpack_from("<I", data, pe + 24 + 28)[0], sections)
 
 
@@ -118,7 +122,7 @@ def imports(pe: Pe) -> dict[str, int]:
         while thunk := pe.u32(pe.off(names_rva) + 4 * k):
             if not thunk & 0x80000000:  # by name, not by ordinal
                 o = pe.off(thunk) + 2
-                name = pe.data[o:pe.data.index(b"\0", o)].decode("latin1")
+                name = pe.data[o : pe.data.index(b"\0", o)].decode("latin1")
                 found[name] = pe.base + slots_rva + 4 * k
             k += 1
         d += 20
@@ -128,6 +132,7 @@ def imports(pe: Pe) -> dict[str, int]:
 @dataclass
 class Code:
     """The code section and its direct calls."""
+
     pe: Pe
     text: Section
     calls: dict[int, list[int]]  # target address -> addresses of `call rel32` to it
@@ -138,7 +143,7 @@ class Code:
 
     def bytes_at(self, va: int, n: int) -> bytes:
         o = self.text.raw + va - self.start
-        return self.pe.data[o:o + n]
+        return self.pe.data[o : o + n]
 
     def function_start(self, va: int) -> int:
         """The start of the function around va: just after the int3 padding the compiler puts between functions."""
@@ -153,10 +158,10 @@ def read_code(pe: Pe) -> Code:
     text = next((s for s in pe.sections if s.name == b".text"), None)
     if text is None:
         raise PatchError("no code section")
-    seg = pe.data[text.raw:text.raw + min(text.vsize, text.raw_size)]
+    seg = pe.data[text.raw : text.raw + min(text.vsize, text.raw_size)]
     start = pe.base + text.rva
     calls: dict[int, list[int]] = {}
-    for m in re.finditer(b"\xE8", seg):
+    for m in re.finditer(b"\xe8", seg):
         i = m.start()
         if i + 5 <= len(seg):
             target = start + i + 5 + struct.unpack_from("<i", seg, i + 1)[0]
@@ -187,7 +192,7 @@ def _find(data: bytes) -> Plan:
         raise PatchError("it has the wait already")
     pe = read_pe(data)
     code = read_code(pe)
-    seg = pe.data[code.text.raw:code.text.raw + code.text.vsize]
+    seg = pe.data[code.text.raw : code.text.raw + code.text.vsize]
     progress = [code.start + m.start() for m in PROGRESS.finditer(seg)]
     progress = [p for p in progress if len(code.calls.get(p, [])) >= MIN_PROGRESS_CALLS]
     if len(progress) != 1:
@@ -203,8 +208,10 @@ def _find(data: bytes) -> Plan:
         raise PatchError("fewer ways into a game than expected")
 
     def is_method(f: int) -> bool:  # called with `mov ecx, <register>` right before
-        return any(code.bytes_at(c - 2, 1) == b"\x8B" and code.bytes_at(c - 1, 1)[0] & 0xF8 == 0xC8
-                   for c in code.calls.get(f, []))
+        return any(
+            code.bytes_at(c - 2, 1) == b"\x8b" and code.bytes_at(c - 1, 1)[0] & 0xF8 == 0xC8
+            for c in code.calls.get(f, [])
+        )
 
     network = [f for f in starts if is_method(f)]
     if len(network) != 1:
@@ -221,7 +228,7 @@ def _find(data: bytes) -> Plan:
     free = code.text.rva + code.text.raw_size - cave_rva
     if free < len(WAIT_CODE):
         raise PatchError(f"{free} bytes free in the code section, {len(WAIT_CODE)} needed")
-    if any(pe.data[pe.off(cave_rva):pe.off(cave_rva) + len(WAIT_CODE)]):
+    if any(pe.data[pe.off(cave_rva) : pe.off(cave_rva) + len(WAIT_CODE)]):
         raise PatchError("the code section's free space isn't empty")
     return Plan(loader, sites, network[0], struct.unpack("<I", found[0])[0], names, pe.base + cave_rva)
 
@@ -240,7 +247,7 @@ def patch(data: bytes) -> bytes:
             struct.pack_into("<I", routine, o, values[name])
     out = bytearray(data)
     cave_off = pe.off(plan.cave - pe.base)
-    out[cave_off:cave_off + len(routine)] = routine
+    out[cave_off : cave_off + len(routine)] = routine
     for site in plan.sites:
         struct.pack_into("<i", out, pe.off(site - pe.base) + 1, plan.cave - (site + 5))
     # The code section's size in memory covers the routine (its size in the file already does).
@@ -270,7 +277,7 @@ def is_patched(data: bytes) -> bool:
     for start in range(max(text.raw, raw_end - alignment - len(WAIT_CODE)), raw_end - len(WAIT_CODE) + 1):
         if (text.rva + start - text.raw) % 16:
             continue
-        spot = data[start:start + len(WAIT_CODE)]
+        spot = data[start : start + len(WAIT_CODE)]
         if all(spot[i] == WAIT_CODE[i] for i in range(len(WAIT_CODE)) if i not in filled):
             return True
     return False

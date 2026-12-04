@@ -9,6 +9,7 @@ For each word offset whose value differs between the files, try to explain it as
   (each allowed to be off by up to SLOP pixels in a single file: the hand-tuned nudges)
 Whatever doesn't fit is printed as "???" with its raw values.
 """
+
 import re
 import struct
 import sys
