@@ -25,6 +25,9 @@ dev = [
     "pefile==2024.8.26",    # src/tools: reading the exe; build_release.py: checking the version resource
     "pyinstaller==6.22.3",  # release builds
     "pytest==9.2.0",        # tests/
+    # the same ruff and ty as the revs in .pre-commit-config.yaml; bump them together
+    "ruff==0.17.5",         # lint and format
+    "ty==1.1.0",            # type checks
 ]
 
 [build-system]
@@ -33,6 +36,14 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "mghd_resolution_mod"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# the defaults (pyflakes, pycodestyle errors) plus imports sorted, pyupgrade and bugbear
+extend-select = ["I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
