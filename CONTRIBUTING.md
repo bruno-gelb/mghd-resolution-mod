@@ -36,6 +36,14 @@ With [uv](https://docs.astral.sh/uv/):
 uv sync
 ```
 
+Then, once per clone, turn on the checks that run on every commit (gitleaks, ruff check, ruff format and ty, see
+`.pre-commit-config.yaml`). They need [pre-commit](https://pre-commit.com) (`uv tool install pre-commit`) and
+[gitleaks](https://github.com/gitleaks/gitleaks) (from your package manager):
+
+```bash
+pre-commit install
+```
+
 ```bash
 uv run mghd-resolution-mod
 ```
