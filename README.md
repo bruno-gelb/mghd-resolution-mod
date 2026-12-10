@@ -41,7 +41,7 @@ The same ones as the [Tzar mod](https://github.com/bruno-gelb/ttbotc_resolution_
 
 ## Help wanted
 
-Known problems and plans are [GitHub issues](https://github.com/bruno-gelb/mghd_resolution_mod/issues). Bug reports,
+Known problems and plans are [GitHub issues](https://github.com/bruno-gelb/mghd-resolution-mod/issues). Bug reports,
 feature requests and help with testing are most welcome there.
 
 ## License

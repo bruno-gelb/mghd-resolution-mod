@@ -2,7 +2,7 @@
 
 1. Quit the game.
 2. [Download the program][download] and double-click it. Windows may say it protected your PC, because the program
-   isn't signed yet ([#7](https://github.com/bruno-gelb/mghd_resolution_mod/issues/7)): click **More info**, then
+   isn't signed yet ([#7](https://github.com/bruno-gelb/mghd-resolution-mod/issues/7)): click **More info**, then
    **Run anyway**.
 3. Press Enter: the program finds the game where GOG Galaxy or GOG's installer put it, and installs the mod. It takes
    about a minute. If you also have the Steam version, it asks which one.
@@ -13,7 +13,7 @@ Run the program again after a game update, to put the mod back. To remove the mo
 [Uninstall](uninstall-gog.md).
 
 The mod has been tried on GOG's version under Linux, but not on Windows yet: if something goes wrong, please tell us
-in [#6](https://github.com/bruno-gelb/mghd_resolution_mod/issues/6).
+in [#6](https://github.com/bruno-gelb/mghd-resolution-mod/issues/6).
 
 ## More
 
@@ -27,4 +27,4 @@ in [#6](https://github.com/bruno-gelb/mghd_resolution_mod/issues/6).
 - If it can't find the game, copy the program into the game's folder (in GOG Galaxy: the game's page, the settings
   button, **Manage installation**, **Show folder**) and run it from there.
 
-[download]: https://github.com/bruno-gelb/mghd_resolution_mod/releases/latest/download/mghd-resolution-mod-windows.exe
+[download]: https://github.com/bruno-gelb/mghd-resolution-mod/releases/latest/download/mghd-resolution-mod-windows.exe

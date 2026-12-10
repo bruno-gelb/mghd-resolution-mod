@@ -16,5 +16,5 @@ ship. The game's own are 800x600, 1024x768, 1280x768, 1280x800, 1280x960, 1280x1
 If the game was set to one of the mod's resolutions, it falls back to the closest layout it has, centered in a
 frame: pick another resolution in **ADJUST SETTINGS**.
 
-[download]: https://github.com/bruno-gelb/mghd_resolution_mod/releases/latest/download/mghd-resolution-mod-windows.exe
+[download]: https://github.com/bruno-gelb/mghd-resolution-mod/releases/latest/download/mghd-resolution-mod-windows.exe
 [verify]: https://help.steampowered.com/faqs/view/0C48-FCBD-DA71-93EB

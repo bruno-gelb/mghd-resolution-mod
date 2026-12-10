@@ -99,7 +99,7 @@ manual: describe them in the pull request, with screenshots.
 
 ## Plans and bugs
 
-They're [GitHub issues](https://github.com/bruno-gelb/mghd_resolution_mod/issues): what's next, known problems and
+They're [GitHub issues](https://github.com/bruno-gelb/mghd-resolution-mod/issues): what's next, known problems and
 ideas. Open one before starting on something bigger. Bug reports, feature requests and testing help are most welcome,
 especially on Windows.
 

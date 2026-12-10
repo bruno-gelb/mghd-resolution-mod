@@ -2,7 +2,7 @@
 
 Other ways players make [Majesty Gold HD][steam] fit screens wider or bigger than 1920x1200, compared with this mod.
 They come from the Steam discussions, the GOG forum, [PCGamingWiki][pcgw], [ModDB][moddb] and the DxWnd forum.
-Checked 2026-11-15 ([#10](https://github.com/bruno-gelb/mghd_resolution_mod/issues/10)).
+Checked 2026-11-15 ([#10](https://github.com/bruno-gelb/mghd-resolution-mod/issues/10)).
 
 No other project adds screen layouts: every fix below either keeps the game's own 13, up to 1920x1200, or scales the
 picture. None of them touches the loading screen either. The Steam Workshop, Nexus Mods and GitHub have no resolution
@@ -19,8 +19,8 @@ For comparison, this mod ([how it works](how-it-works.md)):
   continue", so the quest's art no longer flashes by on today's hardware (multiplayer games start as before);
 - installs and uninstalls with one program, and keeps the originals;
 - is made for the Steam and GOG versions, on Windows and on Linux (Proton, Heroic), though it hasn't been tried on
-  Windows yet ([#6](https://github.com/bruno-gelb/mghd_resolution_mod/issues/6)), and doesn't scale the picture there
-  yet ([#12](https://github.com/bruno-gelb/mghd_resolution_mod/issues/12));
+  Windows yet ([#6](https://github.com/bruno-gelb/mghd-resolution-mod/issues/6)), and doesn't scale the picture there
+  yet ([#12](https://github.com/bruno-gelb/mghd-resolution-mod/issues/12));
 - is MIT-licensed and ships none of the game's files.
 
 Every fix here is someone's work to keep Majesty playable, and many players are happy with them. This page is to help
@@ -39,10 +39,10 @@ are compared with this mod.
 ## What this mod can learn
 
 - **Windows.** cnc-ddraw, SRWE and the stretched low resolution all scale the picture on Windows, which this mod
-  doesn't do yet: [#12](https://github.com/bruno-gelb/mghd_resolution_mod/issues/12). cnc-ddraw's ready profile for
+  doesn't do yet: [#12](https://github.com/bruno-gelb/mghd-resolution-mod/issues/12). cnc-ddraw's ready profile for
   the game makes it the first lead there.
 - **A borderless window** at the desktop's refresh rate, which players ask for and SRWE gives:
-  [#15](https://github.com/bruno-gelb/mghd_resolution_mod/issues/15).
+  [#15](https://github.com/bruno-gelb/mghd-resolution-mod/issues/15).
 
 ## Not compared
 

@@ -21,9 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "src" / "mghd_resolution_mod"
-PRODUCT = "mghd_resolution_mod"
 DIST_NAME = "mghd-resolution-mod"
-URL = "https://github.com/bruno-gelb/mghd_resolution_mod"
+URL = "https://github.com/bruno-gelb/mghd-resolution-mod"
 
 # PyInstaller's --version-file format: Python code it evaluates with the classes from
 # PyInstaller.utils.win32.versioninfo. 0x0409, 1200: US English, Unicode, the same as the 040904B0 table.
@@ -42,7 +41,7 @@ VSVersionInfo(
 
 def version_strings(v: str, filename: str) -> dict[str, str]:
     return {
-        "ProductName": PRODUCT,
+        "ProductName": DIST_NAME,
         "ProductVersion": v,
         "FileDescription": "Majesty Gold HD resolution mod installer",
         "FileVersion": v,
@@ -80,7 +79,7 @@ def check_version_info(exe: Path, expected: dict[str, str]) -> None:
 
 
 def package_metadata(v: str) -> dict[str, str]:
-    return {"type": "github", "name": PRODUCT, "version": v, "url": URL}
+    return {"type": "github", "name": DIST_NAME, "version": v, "url": URL}
 
 
 def package_note(v: str) -> bytes:
@@ -146,11 +145,11 @@ def notices() -> str:
 
     parts = [
         (
-            f"{DIST_NAME} ({PRODUCT}), {URL}\n"
+            f"{DIST_NAME}, {URL}\n"
             "Copyright (c) 2026 Bruno Gelb, under the MIT License (below). This program bundles the software listed\n"
             "after it, each under its own license.\n\n"
         ),
-        section(f"{PRODUCT}: MIT License", ROOT / "LICENSE"),
+        section(f"{DIST_NAME}: MIT License", ROOT / "LICENSE"),
     ]
     parts += [
         section("Click, https://palletsprojects.com/p/click/", *_license_files("click")),

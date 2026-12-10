@@ -4,7 +4,7 @@
 2. Run this in a terminal:
 
    ```bash
-   curl -fLO https://github.com/bruno-gelb/mghd_resolution_mod/releases/latest/download/mghd-resolution-mod-linux && chmod +x mghd-resolution-mod-linux && ./mghd-resolution-mod-linux
+   curl -fLO https://github.com/bruno-gelb/mghd-resolution-mod/releases/latest/download/mghd-resolution-mod-linux && chmod +x mghd-resolution-mod-linux && ./mghd-resolution-mod-linux
    ```
 
 3. Press Enter: the program finds the game, says what it will do and installs the mod. It takes about a minute.

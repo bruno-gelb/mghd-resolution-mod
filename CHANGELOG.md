@@ -10,7 +10,7 @@ Versions follow [semantic versioning](https://semver.org). Each version's sectio
   error, the mod's version, the system, your screens, and the game's folder and exe, enough to tell one build of the
   game from another. Your user name is cut out of the paths, and nothing is sent until you submit the issue. An
   unexpected error, a bug in the mod, now shows it too, and on Windows the window stays open instead of closing at
-  once ([#18](https://github.com/bruno-gelb/mghd_resolution_mod/issues/18)).
+  once ([#18](https://github.com/bruno-gelb/mghd-resolution-mod/issues/18)).
 
 ## 0.3.0 (2026-11-15)
 
@@ -18,7 +18,7 @@ Versions follow [semantic versioning](https://semver.org). Each version's sectio
   under its progress bar: on today's hardware a quest loads in a moment, and its art flashed by. Multiplayer games
   start as before, so nobody waits for one player. It's a small patch to the game's exe, found from its code, so it
   works on the Steam and GOG versions; the exe's original is kept with the other files and put back on uninstall
-  ([#1](https://github.com/bruno-gelb/mghd_resolution_mod/issues/1)).
+  ([#1](https://github.com/bruno-gelb/mghd-resolution-mod/issues/1)).
 
 ## 0.2.1 (2026-11-15)
 
@@ -36,11 +36,11 @@ Versions follow [semantic versioning](https://semver.org). Each version's sectio
   scaling the game listed the wrong resolutions and ran slower. Steam or Heroic has to be closed for the installer
   to change their settings; removing the mod puts the old launch back. `--no-launch` leaves them alone. The bigger
   interface needs gamescope installed: the installer says how. On Windows there's no gamescope yet
-  ([#12](https://github.com/bruno-gelb/mghd_resolution_mod/issues/12)).
+  ([#12](https://github.com/bruno-gelb/mghd-resolution-mod/issues/12)).
 - The GOG version is supported: the installer finds it in Heroic's GOG installs on Linux and where GOG Galaxy or GOG's
   installer put it on Windows. GOG's build (1.5.2.28) is newer than Steam's (1.5.2.24), and its layouts have a few
   more dialogs, which the mod leaves as they are; the generated layouts are otherwise the same as on Steam
-  ([#4](https://github.com/bruno-gelb/mghd_resolution_mod/issues/4)).
+  ([#4](https://github.com/bruno-gelb/mghd-resolution-mod/issues/4)).
 - The main menu label has a comma after the mod's version instead of a dot: `mghd-resolution-mod 0.2.0, game
   Version 1.5.2.24`.
 - Generated layouts keep the last bytes of the game's file when its size isn't a multiple of 4 (GOG's aren't), so the
@@ -52,5 +52,5 @@ Versions follow [semantic versioning](https://semver.org). Each version's sectio
   interface layouts for common screen sizes the game doesn't ship (ultrawide 21:9 and 32:9, 1440p, 4K, 16:10 and
   more) and for the player's own screens, and puts the mod's version on the main menu. Pick the resolution in the
   game's ADJUST SETTINGS: the ones with a layout are green. Running it again removes the mod and puts the game's
-  files back byte for byte ([#5](https://github.com/bruno-gelb/mghd_resolution_mod/issues/5),
-  [#3](https://github.com/bruno-gelb/mghd_resolution_mod/issues/3)).
+  files back byte for byte ([#5](https://github.com/bruno-gelb/mghd-resolution-mod/issues/5),
+  [#3](https://github.com/bruno-gelb/mghd-resolution-mod/issues/3)).

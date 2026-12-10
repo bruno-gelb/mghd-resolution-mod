@@ -15,8 +15,8 @@ dependencies = [
 mghd-resolution-mod = "mghd_resolution_mod.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/bruno-gelb/mghd_resolution_mod"
-Issues = "https://github.com/bruno-gelb/mghd_resolution_mod/issues"
+Homepage = "https://github.com/bruno-gelb/mghd-resolution-mod"
+Issues = "https://github.com/bruno-gelb/mghd-resolution-mod/issues"
 
 # Every dependency is pinned to an exact version here, and with its whole tree in uv.lock.
 [dependency-groups]

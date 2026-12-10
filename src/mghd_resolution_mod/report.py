@@ -14,7 +14,7 @@ from urllib.parse import quote, urlencode
 
 from mghd_resolution_mod import __version__, game, screen
 
-ISSUES = "https://github.com/bruno-gelb/mghd_resolution_mod/issues"
+ISSUES = "https://github.com/bruno-gelb/mghd-resolution-mod/issues"
 # GitHub fails on long issue links (checked 2026-11-17): the issue form from about 7,000 characters (500), and for a
 # player who isn't signed in, its sign-in page, which encodes the whole link into its own a second time, from about
 # 5,000 (414). Long tracebacks lose their first lines to fit.
