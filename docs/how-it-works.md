@@ -33,7 +33,7 @@ changes and puts them back when you remove it.
    screen) and [gamescope] scales it up with FSR, sharp. It also sets GNOME's display to 100% while the game runs:
    with fractional scaling, the game sees a bigger, scaled screen, lists the wrong resolutions and runs slower.
    Removing the mod puts the old launch back. On Windows there's no gamescope yet
-   ([#12](https://github.com/bruno-gelb/mghd_resolution_mod/issues/12)): a lower resolution of the same shape, scaled
+   ([#12](https://github.com/bruno-gelb/mghd-resolution-mod/issues/12)): a lower resolution of the same shape, scaled
    up by the graphics card, keeps the text readable.
 
 All the details, with offsets and addresses: [findings](findings.md).

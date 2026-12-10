@@ -2,7 +2,7 @@
 
 1. Quit the game.
 2. [Download the program][download] and double-click it. Windows may say it protected your PC, because the program
-   isn't signed yet ([#7](https://github.com/bruno-gelb/mghd_resolution_mod/issues/7)): click **More info**, then
+   isn't signed yet ([#7](https://github.com/bruno-gelb/mghd-resolution-mod/issues/7)): click **More info**, then
    **Run anyway**.
 3. Press Enter: the program finds the game and installs the mod. It takes about a minute.
 4. Start the game from Steam, open **ADJUST SETTINGS** on the main menu and pick your resolution: the ones with a
@@ -12,7 +12,7 @@ Run the program again after a Steam update, to put the mod back. To remove the m
 [Uninstall](uninstall-steam.md).
 
 The mod hasn't been tried on Windows yet: if something goes wrong, please tell us in
-[#6](https://github.com/bruno-gelb/mghd_resolution_mod/issues/6).
+[#6](https://github.com/bruno-gelb/mghd-resolution-mod/issues/6).
 
 ## More
 
@@ -26,4 +26,4 @@ The mod hasn't been tried on Windows yet: if something goes wrong, please tell u
 - If it can't find the game, copy the program into the game's folder (in Steam: right-click Majesty Gold HD,
   **Manage**, **Browse local files**) and run it from there.
 
-[download]: https://github.com/bruno-gelb/mghd_resolution_mod/releases/latest/download/mghd-resolution-mod-windows.exe
+[download]: https://github.com/bruno-gelb/mghd-resolution-mod/releases/latest/download/mghd-resolution-mod-windows.exe

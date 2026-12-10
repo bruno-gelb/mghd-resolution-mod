@@ -193,7 +193,7 @@ the hint until a key or a click, with the keyboard and the mouse, and the quest 
   the screen the player came from, with `AP73` before using the network session. The screen loop passes that from
   the global `0x7b55e4`, which it sets to `AP73` on entering the staging room. So the network start's call to the
   loader isn't patched, and the routine doesn't wait when `0x7b55e4` holds `AP73`. Not tried in a real multiplayer
-  game yet ([#8](https://github.com/bruno-gelb/mghd_resolution_mod/issues/8)).
+  game yet ([#8](https://github.com/bruno-gelb/mghd-resolution-mod/issues/8)).
 - **The patch**: the three single-player starts' calls to the loader go to a 222-byte routine in the free space at the
   end of `.text` (Steam: 387 bytes free from `0x734e80`; GOG: 259 from `0x74cf00`), whose virtual size grows to
   cover it. The routine calls the loader, then drops the keys and clicks pressed during loading (`PeekMessageA` with
