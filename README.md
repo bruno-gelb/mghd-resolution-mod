@@ -1,5 +1,9 @@
 # [Majesty Gold HD][steam] — resolution mod
 
+[![version](https://img.shields.io/github/v/release/bruno-gelb/mghd-resolution-mod?label=version)](https://github.com/bruno-gelb/mghd-resolution-mod/releases/latest)
+[![license](https://img.shields.io/github/license/bruno-gelb/mghd-resolution-mod?color=orange)](LICENSE)
+[![build](https://img.shields.io/github/actions/workflow/status/bruno-gelb/mghd-resolution-mod/tests.yml?branch=main&label=build)](https://github.com/bruno-gelb/mghd-resolution-mod/actions/workflows/tests.yml?query=branch%3Amain)
+
 An unofficial fan mod that adds screen layouts [Majesty Gold HD][steam] doesn't ship with: ultrawide (21:9), 1440p
 and 4K, so the interface fills the screen instead of sitting in a smaller frame in the middle.
 
