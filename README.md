@@ -30,7 +30,7 @@ Run the program again and choose to remove the mod, or let the store put the gam
 
 ## Principles
 
-The same ones as the [Tzar mod](https://github.com/bruno-gelb/ttbotc_resolution_mod):
+The same ones as the [Tzar mod](https://github.com/bruno-gelb/ttbotc-resolution-mod):
 
 - **No game files.** The mod never ships any of the game's code or assets: its executable, data, art, music or
   text. Whatever it needs from the game is made on the player's computer, from their own copy: the new layouts, for
